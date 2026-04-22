@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>India Market Intel</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #21263a;
+    --border: #2d3348;
+    --text: #e2e8f0;
+    --muted: #6b7280;
+    --bull: #22c55e;
+    --bear: #ef4444;
+    --neut: #f59e0b;
+    --blue: #3b82f6;
+    --pill-bg: #2d3348;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; font-size: 14px; min-height: 100vh; }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
+  .logo span { color: var(--blue); }
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+  .btn {
+    padding: 7px 14px; border-radius: 6px; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 500; transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+
+  .setup-banner {
+    background: #1e293b;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .setup-banner label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .setup-banner input {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 5px 10px; border-radius: 6px; font-size: 12px; width: 340px;
+  }
+  .setup-banner input:focus { outline: none; border-color: var(--blue); }
+  .server-status {
+    margin-left: auto;
+    font-size: 11px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .status-dot.ok { background: var(--bull); }
+  .status-dot.fail { background: var(--bear); }
+
+  .toolbar {
+    padding: 10px 24px; display: flex; align-items: center; gap: 10px;
+    flex-wrap: wrap; border-bottom: 1px solid var(--border);
+  }
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    padding: 4px 12px; border-radius: 20px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; transition: all 0.15s;
+  }
+  .pill.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .impact-select {
+    margin-left: auto; background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 5px 10px; border-radius: 6px; font-size: 12px;
+  }
+  .impact-select:focus { outline: none; }
+
+  .log-bar {
+    padding: 7px 24px; font-size: 11px; color: var(--muted);
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    min-height: 28px; display: flex; align-items: center; gap: 8px;
+  }
+  .log-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+  .log-dot.done { background: var(--bull); animation: none; }
+  .log-dot.error { background: var(--bear); animation: none; }
+
+  .main { display: grid; grid-template-columns: 1fr 320px; min-height: calc(100vh - 130px); }
+  .feed { padding: 20px 24px; overflow-y: auto; }
+  .sidebar { border-left: 1px solid var(--border); padding: 20px; overflow-y: auto; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  .section-title { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .count-badge { background: var(--pill-bg); color: var(--muted); font-size: 10px; padding: 2px 6px; border-radius: 10px; }
+  .cat-section { margin-bottom: 24px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px; margin-bottom: 8px; cursor: default;
+    transition: border-color 0.15s; position: relative; overflow: hidden;
+  }
+  .card:hover { border-color: #3d4560; }
+  .card-accent { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+  .card-headline { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.4; margin-bottom: 5px; }
+  .card-headline a { color: inherit; text-decoration: none; }
+  .card-headline a:hover { color: var(--blue); }
+  .card-summary { font-size: 12px; color: #94a3b8; line-height: 1.5; margin-bottom: 8px; }
+  .card-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .signal-tag { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .signal-bull { background: rgba(34,197,94,0.15); color: var(--bull); }
+  .signal-bear { background: rgba(239,68,68,0.15); color: var(--bear); }
+  .signal-neut { background: rgba(245,158,11,0.15); color: var(--neut); }
+  .sector-tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--pill-bg); color: var(--muted); }
+  .card-source { font-size: 10px; color: var(--muted); }
+  .impact-bar { display: flex; align-items: center; gap: 3px; margin-left: auto; }
+  .impact-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border); }
+  .impact-dot.filled { background: var(--blue); }
+
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 60px 20px; color: var(--muted); text-align: center; gap: 10px;
+  }
+  .empty-icon { font-size: 36px; opacity: 0.4; }
+  .empty-title { font-size: 15px; font-weight: 500; color: var(--text); }
+  .empty-sub { font-size: 12px; max-width: 300px; line-height: 1.5; }
+
+  .sidebar-widget { margin-bottom: 22px; }
+  .widget-title { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; margin-bottom: 10px; }
+  .signal-summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .signal-box { background: var(--surface2); border-radius: 6px; padding: 10px; text-align: center; }
+  .signal-box .num { font-size: 22px; font-weight: 700; }
+  .signal-box .lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .source-list { display: flex; flex-direction: column; gap: 0; }
+  .source-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; padding: 6px 0; border-bottom: 1px solid var(--border);
+  }
+  .source-ok { color: var(--bull); font-size: 11px; }
+  .source-fail { color: var(--bear); font-size: 11px; }
+  .source-wait { color: var(--muted); font-size: 11px; }
+
+  .digest-box {
+    background: var(--surface2); border-radius: 6px; padding: 12px;
+    font-size: 12px; color: #94a3b8; line-height: 1.6;
+    white-space: pre-wrap; max-height: 220px; overflow-y: auto;
+  }
+  .spinner {
+    display: inline-block; width: 13px; height: 13px;
+    border: 2px solid rgba(255,255,255,0.2); border-top-color: #fff;
+    border-radius: 50%; animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 800px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { border-left: none; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">India<span>Market</span>Intel</div>
+  <div class="header-right">
+    <span id="last-updated" style="font-size:11px;color:var(--muted)"></span>
+    <button class="btn btn-outline" id="digest-btn" style="display:none" onclick="generateDigest()">Daily Digest</button>
+    <button class="btn btn-primary" id="fetch-btn" onclick="fetchNews()">
+      <span id="fetch-label">Fetch live news</span>
+    </button>
+  </div>
+</header>
+
+<div class="setup-banner">
+  <label>Anthropic API Key</label>
+  <input type="password" id="anthropic-key" placeholder="sk-ant-api03-..." autocomplete="off">
+  <div class="server-status">
+    <div class="status-dot" id="server-dot"></div>
+    <span id="server-label" style="color:var(--muted)">checking server...</span>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="filter-pills">
+    <button class="pill active" onclick="setFilter('all',this)">All</button>
+    <button class="pill" onclick="setFilter('macro_india',this)">Macro India</button>
+    <button class="pill" onclick="setFilter('global',this)">Global</button>
+    <button class="pill" onclick="setFilter('sector',this)">Sector</button>
+    <button class="pill" onclick="setFilter('corporate',this)">Corporate</button>
+  </div>
+  <select class="impact-select" id="impact-filter" onchange="applyFilters()">
+    <option value="0">All Impact</option>
+    <option value="3">High Impact (3+)</option>
+    <option value="4">Critical (4+)</option>
+    <option value="5">Market-Moving (5)</option>
+  </select>
+</div>
+
+<div class="log-bar" id="log-bar">
+  <div class="log-dot done" id="log-dot"></div>
+  <span id="log-text">Ready — enter your API key and click "Fetch live news"</span>
+</div>
+
+<div class="main">
+  <div class="feed" id="feed">
+    <div class="empty-state">
+      <div class="empty-icon">📊</div>
+      <div class="empty-title">No news loaded yet</div>
+      <div class="empty-sub">Enter your Anthropic API key above, then click "Fetch live news".</div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sidebar-widget">
+      <div class="widget-title">Signal Summary</div>
+      <div class="signal-summary">
+        <div class="signal-box">
+          <div class="num" id="bull-count" style="color:var(--bull)">—</div>
+          <div class="lbl">Bullish</div>
+        </div>
+        <div class="signal-box">
+          <div class="num" id="bear-count" style="color:var(--bear)">—</div>
+          <div class="lbl">Bearish</div>
+        </div>
+        <div class="signal-box">
+          <div class="num" id="neut-count" style="color:var(--neut)">—</div>
+          <div class="lbl">Neutral</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-widget">
+      <div class="widget-title">Data Sources</div>
+      <div class="source-list" id="source-list"></div>
+    </div>
+
+    <div class="sidebar-widget" id="digest-widget" style="display:none">
+      <div class="widget-title">Daily Digest</div>
+      <div class="digest-box" id="digest-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:7432' : '';
+let allArticles = [];
+let currentFilter = 'all';
+
+// ─── Server health check ──────────────────────────────────────────────────────
+async function checkServer() {
+  try {
+    await fetch(`${API_BASE}/api/news`, { signal: AbortSignal.timeout(2000), method: 'HEAD' }).catch(()=>{});
+    // just try to connect
+    const r = await fetch(`${API_BASE}/api/news`, { signal: AbortSignal.timeout(3000) });
+    if (r.ok) {
+      document.getElementById('server-dot').className = 'status-dot ok';
+      document.getElementById('server-label').textContent = 'Server running';
+      document.getElementById('server-label').style.color = 'var(--bull)';
+      return true;
+    }
+  } catch {}
+  document.getElementById('server-dot').className = 'status-dot fail';
+  document.getElementById('server-label').innerHTML = 'Server offline — <a href="#" style="color:var(--blue)" onclick="showServerHelp()">how to start</a>';
+  document.getElementById('server-label').style.color = 'var(--bear)';
+  return false;
+}
+
+function showServerHelp() {
+  alert('To start the server:\n\n1. Open Command Prompt or PowerShell\n2. Run: python "' + window.location.pathname.replace('india-market-intel.html','server.py').replace(/\//g,'\\') + '"\n\nOr double-click run.bat on your Desktop.');
+}
+
+// ─── Main Fetch ───────────────────────────────────────────────────────────────
+async function fetchNews() {
+  const apiKey = document.getElementById('anthropic-key').value.trim();
+  if (!apiKey) { alert('Please enter your Anthropic API key.'); return; }
+
+  const btn = document.getElementById('fetch-btn');
+  const label = document.getElementById('fetch-label');
+  btn.disabled = true;
+  label.innerHTML = '<span class="spinner"></span>';
+  log('fetching', 'Fetching news from all sources...');
+
+  // 1. Get raw articles from server
+  let rawData;
+  try {
+    const r = await fetch(`${API_BASE}/api/news`);
+    if (!r.ok) throw new Error(`Server returned ${r.status}`);
+    rawData = await r.json();
+  } catch (e) {
+    log('error', `Cannot reach server: ${e.message}. Is server.py running?`);
+    btn.disabled = false; label.textContent = 'Fetch live news';
+    return;
+  }
+
+  renderSources(rawData.sources);
+  const articles = rawData.articles;
+  log('fetching', `Fetched ${articles.length} articles. Analysing with Claude Haiku...`);
+
+  if (!articles.length) {
+    log('error', 'No articles fetched. Check API keys in server.py.');
+    btn.disabled = false; label.textContent = 'Fetch live news';
+    return;
+  }
+
+  // 2. Send to Claude via server proxy
+  let analysed;
+  try {
+    analysed = await analyseWithClaude(articles, apiKey);
+  } catch (e) {
+    log('error', `Claude analysis failed: ${e.message}`);
+    btn.disabled = false; label.textContent = 'Fetch live news';
+    return;
+  }
+
+  // 3. Merge & render
+  allArticles = analysed.map(item => {
+    const orig = articles[item.id - 1] || {};
+    return { ...item, title: orig.title||'', url: orig.url||'#', source: orig.source||'', publishedAt: orig.publishedAt||'' };
+  }).sort((a, b) => b.impact - a.impact);
+
+  updateSummary();
+  applyFilters();
+  document.getElementById('last-updated').textContent = `Updated ${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}`;
+  document.getElementById('digest-btn').style.display = '';
+  log('done', `${allArticles.length} articles scored and loaded`);
+  btn.disabled = false;
+  label.textContent = 'Refresh';
+}
+
+// ─── Claude Analysis ──────────────────────────────────────────────────────────
+async function analyseWithClaude(articles, apiKey) {
+  const items = articles.slice(0, 45).map((a, i) =>
+    `[${i+1}] ${a.title}${a.description ? ' — ' + a.description.slice(0,100) : ''}`
+  ).join('\n');
+
+  const prompt = `You are an Indian equity market analyst. Analyse these ${Math.min(articles.length,45)} news items. For each that is relevant to Indian stock markets return a JSON array. Each object:
+- id: (the number in brackets)
+- summary: exactly 2 sentences — what happened, why it matters for Indian markets
+- signal: "bullish" | "bearish" | "neutral"
+- category: "macro_india" | "global" | "sector" | "corporate"
+- sectors: up to 3 from ["Banking","IT","Pharma","FMCG","Metals","Energy","Auto","Infra","NBFCs","Realty","Telecom","All"]
+- impact: 1-5 (5=market-moving like RBI rate cut/hike, 4=high, 3=moderate, 2=low, 1=noise)
+
+Skip irrelevant items (sports, entertainment). Return ONLY a valid JSON array.
+
+NEWS:
+${items}`;
+
+  const r = await fetch(`${API_BASE}/api/anthropic`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model: 'claude-haiku-4-5', max_tokens: 4096, messages: [{ role: 'user', content: prompt }] })
+  });
+
+  const data = await r.json();
+  if (data.error) throw new Error(data.error.message);
+  const raw = data.content[0].text.trim().replace(/^```json\n?|^```\n?|\n?```$/g,'').trim();
+  return JSON.parse(raw);
+}
+
+// ─── Daily Digest ─────────────────────────────────────────────────────────────
+async function generateDigest() {
+  const apiKey = document.getElementById('anthropic-key').value.trim();
+  if (!apiKey) return alert('Enter Anthropic API key');
+  const btn = document.getElementById('digest-btn');
+  btn.disabled = true; btn.textContent = 'Generating...';
+
+  const top = allArticles.slice(0,12).map(a =>
+    `[${(a.signal||'neutral').toUpperCase()}][Impact ${a.impact}] ${a.title} — ${a.summary||''}`
+  ).join('\n');
+
+  try {
+    const r = await fetch(`${API_BASE}/api/anthropic`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 700,
+        messages: [{ role: 'user', content: `Write a concise daily briefing for an Indian equity investor from these stories. Format: 2-3 sentences of macro context, then 4-5 key takeaways as bullet points (start each with •). No markdown headers, plain text only.\n\n${top}` }]
+      })
+    });
+    const data = await r.json();
+    if (data.error) throw new Error(data.error.message);
+    document.getElementById('digest-widget').style.display = '';
+    document.getElementById('digest-content').textContent = data.content[0].text;
+  } catch(e) { alert('Digest failed: ' + e.message); }
+  btn.disabled = false; btn.textContent = 'Daily Digest';
+}
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+const ACCENT = { 5:'#ef4444', 4:'#f97316', 3:'#f59e0b', 2:'#3b82f6', 1:'#4b5563' };
+const CAT_LABEL = { macro_india:'Macro India', global:'Global Macro', sector:'Sector News', corporate:'Corporate' };
+
+function applyFilters() {
+  currentFilter = document.querySelector('.pill.active')?.textContent === 'All' ? 'all' :
+    document.querySelector('.pill.active')?.onclick?.toString().match(/'(\w+)'/)?.[1] || 'all';
+  const impact = parseInt(document.getElementById('impact-filter').value) || 1;
+  const visible = allArticles.filter(a =>
+    (currentFilter === 'all' || a.category === currentFilter) && a.impact >= impact
+  );
+  renderFeed(visible);
+}
+
+function setFilter(cat, el) {
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = cat;
+  applyFilters();
+}
+
+function renderFeed(articles) {
+  const feed = document.getElementById('feed');
+  if (!articles.length) {
+    feed.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No articles match</div><div class="empty-sub">Try changing the filter or impact level.</div></div>`;
+    return;
+  }
+  const groups = {};
+  articles.forEach(a => { if (!groups[a.category]) groups[a.category]=[]; groups[a.category].push(a); });
+  let html = '';
+  ['macro_india','global','sector','corporate'].forEach(cat => {
+    if (!groups[cat]) return;
+    html += `<div class="cat-section"><div class="section-header"><span class="section-title">${CAT_LABEL[cat]||cat}</span><span class="count-badge">${groups[cat].length}</span></div>`;
+    groups[cat].forEach(a => {
+      const accent = ACCENT[a.impact]||'#4b5563';
+      const sigC = a.signal==='bullish'?'signal-bull':a.signal==='bearish'?'signal-bear':'signal-neut';
+      const sigL = (a.signal||'neutral')[0].toUpperCase()+(a.signal||'neutral').slice(1);
+      const sectors = (a.sectors||[]).slice(0,3).map(s=>`<span class="sector-tag">${s}</span>`).join('');
+      const dots = [1,2,3,4,5].map(i=>`<div class="impact-dot ${i<=a.impact?'filled':''}"></div>`).join('');
+      const t = a.publishedAt ? (() => { try { return new Date(a.publishedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); } catch { return ''; } })() : '';
+      html += `<div class="card">
+        <div class="card-accent" style="background:${accent}"></div>
+        <div style="padding-left:6px;flex:1;min-width:0">
+          <div class="card-headline"><a href="${h(a.url)}" target="_blank" rel="noopener">${h(a.title)}</a></div>
+          <div class="card-summary">${h(a.summary||'')}</div>
+          <div class="card-meta">
+            <span class="signal-tag ${sigC}">${sigL}</span>
+            ${sectors}
+            <span class="card-source">${h(a.source)} · ${t}</span>
+            <div class="impact-bar" title="Impact ${a.impact}/5">${dots}</div>
+          </div>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  feed.innerHTML = html;
+}
+
+function renderSources(sources) {
+  const list = document.getElementById('source-list');
+  list.innerHTML = Object.entries(sources).map(([name,{count,error}]) =>
+    `<div class="source-row"><span>${h(name)}</span><span class="${error?'source-fail':'source-ok'}">${error ? '✗ '+h(error.slice(0,40)) : '✓ '+count+' articles'}</span></div>`
+  ).join('');
+}
+
+function updateSummary() {
+  document.getElementById('bull-count').textContent = allArticles.filter(a=>a.signal==='bullish').length;
+  document.getElementById('bear-count').textContent = allArticles.filter(a=>a.signal==='bearish').length;
+  document.getElementById('neut-count').textContent = allArticles.filter(a=>a.signal==='neutral').length;
+}
+
+function log(state, msg) {
+  document.getElementById('log-dot').className = 'log-dot '+(state==='done'?'done':state==='error'?'error':'');
+  document.getElementById('log-text').textContent = msg;
+}
+function h(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Fix filter logic — store cat on button
+document.querySelectorAll('.pill').forEach(btn => {
+  const match = btn.getAttribute('onclick')?.match(/'([\w_]+)'/);
+  if (match) btn.dataset.cat = match[1];
+});
+function setFilter(cat, el) {
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = cat;
+  applyFilters();
+}
+function applyFilters() {
+  const activePill = document.querySelector('.pill.active');
+  currentFilter = activePill?.dataset.cat || 'all';
+  const impact = parseInt(document.getElementById('impact-filter').value) || 1;
+  const visible = allArticles.filter(a =>
+    (currentFilter==='all' || a.category===currentFilter) && a.impact>=impact
+  );
+  renderFeed(visible);
+}
+
+// Check server on load
+window.addEventListener('load', () => {
+  checkServer();
+  // Re-check every 10s
+  setInterval(checkServer, 10000);
+});
+</script>
+</body>
+</html>
